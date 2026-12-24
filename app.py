@@ -70,4 +70,11 @@ if st.session_state.is_paused and st.session_state.draft:
                     st.rerun()
             except Exception as e:
                 ce = CustomException(e, sys)
-                st.error(f"Revision failed: {ce}")
+                err_text = str(e)
+                if "503" in err_text or "UNAVAILABLE" in err_text or "429" in err_text:
+                    st.warning(
+                        "The free AI endpoint is experiencing a temporary traffic spike (503). "
+                        "Please wait a few seconds and click the button again."
+                    )
+                else:
+                    st.error(f"Workflow failed: {ce}")

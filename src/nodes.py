@@ -1,6 +1,7 @@
 # src/nodes.py
 import os
 import sys
+import streamlit as st
 from dotenv import load_dotenv
 from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_google_genai import ChatGoogleGenerativeAI
@@ -11,37 +12,57 @@ from src.tools import web_search
 
 load_dotenv()
 
-api_key = os.getenv("GEMINI_API_KEY")
-if not api_key:
-    logger.error("[Nodes] GEMINI_API_KEY is missing from environment variables.")
 
-# src/nodes.py (lines 16-38)
+def _get_secret(name: str) -> str | None:
+    """Reads a secret from .env / OS environment or Streamlit Cloud st.secrets."""
+    val = os.getenv(name)
+    if val:
+        return val
+    try:
+        return st.secrets.get(name)
+    except Exception:
+        return None
+
+
+google_api_key = _get_secret("GEMINI_API_KEY") or _get_secret("GOOGLE_API_KEY")
+if not google_api_key:
+    logger.error("[Nodes] Neither GEMINI_API_KEY nor GOOGLE_API_KEY found in environment or st.secrets.")
+
+# 1. Google AI Studio models (separate capacity pools)
 primary_llm = ChatGoogleGenerativeAI(
     model="gemma-4-26b-a4b-it",
     temperature=0.2,
-    api_key=api_key,
-    timeout=60,
+    api_key=google_api_key,
+    timeout=45,
     max_retries=1,
 )
 
-fallback_flash = ChatGoogleGenerativeAI(
-    model="gemini-2.5-flash-lite",
-    temperature=0.2,
-    api_key=api_key,
-    timeout=60,
-    max_retries=1,
-)
-
-fallback_gemma_31b = ChatGoogleGenerativeAI(
-    model="gemma-4-31b-it",
-    temperature=0.2,
-    api_key=api_key,
-    timeout=90,
-    max_retries=1,
-)
+fallbacks = [
+    ChatGoogleGenerativeAI(
+        model="gemini-2.5-flash",
+        temperature=0.2,
+        api_key=google_api_key,
+        timeout=45,
+        max_retries=1,
+    ),
+    ChatGoogleGenerativeAI(
+        model="gemini-2.5-flash-lite",
+        temperature=0.2,
+        api_key=google_api_key,
+        timeout=45,
+        max_retries=1,
+    ),
+    ChatGoogleGenerativeAI(
+        model="gemma-4-31b-it",
+        temperature=0.2,
+        api_key=google_api_key,
+        timeout=60,
+        max_retries=1,
+    ),
+]
 
 # Automatically fails over on 503 UNAVAILABLE or 429 rate-limit spikes
-llm = primary_llm.with_fallbacks([fallback_flash, fallback_gemma_31b])
+llm = primary_llm.with_fallbacks(fallbacks)
 logger.info("[Nodes] Initialized LLM fallback chain: gemma-4-26b-a4b-it -> gemini-2.5-flash-lite -> gemma-4-31b-it")
 
 
