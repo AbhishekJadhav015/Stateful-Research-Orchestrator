@@ -1,0 +1,16 @@
+[project]
+name = "stateful-research-orchestrator"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "ddgs>=9.16.1",
+    "duckduckgo-search>=8.1.1",
+    "langchain-community>=0.4.2",
+    "langchain-core>=1.7.7",
+    "langchain-google-genai>=4.4.4",
+    "langgraph>=1.2.25",
+    "python-dotenv>=1.2.4",
+    "streamlit>=1.65.0",
+]
