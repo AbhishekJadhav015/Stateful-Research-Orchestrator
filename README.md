@@ -7,6 +7,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](https://opensource.org/licenses/MIT)
 
 ## Overview
+Live App: https://stateful-research-orchestrator-arxw47umfavhyimhfzrcxv.streamlit.app/
 The **Stateful Research Orchestrator** is a production-structured Generative AI application built with **LangGraph** to orchestrate a multi-node, stateful agent workflow. It combines **live DuckDuckGo web search grounding**, a **multi-model LLM fallback chain** (`Gemma 4` + `Gemini 2.5 Flash-Lite`), **structured file/console observability**, and a **Human-in-the-Loop (HitL)** review cycle so specialized agents (Researcher, Drafter, and Reviser) can gather real-time citations, draft technical documents, pause for user critique, and iteratively refine outputs.
 
 ## 🏗️ Architecture & Agentic Workflow
@@ -97,5 +98,4 @@ uv run streamlit run app.py
 
 ## 👤 Author
 **Abhishek Jadhav**
-* GitHub: [@AbhishekJadhav015](https://github.com/AbhishekJadhav015)
-* LinkedIn: [Your LinkedIn Profile](https://linkedin.com/in/your-profile)
+* GitHub: [@AbhishekJadhav015](https://github.com/AbhishekJadhav015) 
